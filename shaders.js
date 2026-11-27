@@ -1,5 +1,5 @@
 /* ==========================================================================
-   THE VERTICAL WALL 3D — Custom GLSL Shaders & Post-Processing
+   THE LAST BORING SLIDE — Custom GLSL Shaders & Post-Processing
    ========================================================================== */
 
 export const NOISE_GLSL = /* glsl */ `
@@ -63,11 +63,12 @@ export const NOISE_GLSL = /* glsl */ `
   }
 `;
 
-/* 1. Cinematic Post-Processing Pass (Chromatic Warp + Vignette + Subtle Grain) */
-export const CinematicWarpShader = {
+/* 1. Cinematic Post-Processing: Optical Chromatic Warp + Rupture Shockwave Ripple + Film Grain */
+export const CinemaPostShader = {
   uniforms: {
     tDiffuse: { value: null },
     uWarp: { value: 0.0 },
+    uShock: { value: 0.0 },
     uTime: { value: 0.0 }
   },
   vertexShader: /* glsl */ `
@@ -80,6 +81,7 @@ export const CinematicWarpShader = {
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
     uniform float uWarp;
+    uniform float uShock;
     uniform float uTime;
     varying vec2 vUv;
 
@@ -88,23 +90,29 @@ export const CinematicWarpShader = {
     }
 
     void main() {
-      vec2 center = vUv - 0.5;
-      float dist = length(center);
-      vec2 dir = dist > 0.0001 ? center / dist : vec2(0.0);
+      vec2 centered = vUv - 0.5;
+      float dist = length(centered);
+      vec2 dir = dist > 0.0001 ? centered / dist : vec2(0.0);
 
-      // Dynamic optical chromatic aberration during warp flights
-      float ca = (0.0014 + uWarp * 0.014) * dist * dist;
-      float r = texture2D(tDiffuse, vUv + dir * ca).r;
-      float g = texture2D(tDiffuse, vUv).g;
-      float b = texture2D(tDiffuse, vUv - dir * ca).b;
+      // Expanding gravitational shockwave distortion ring on rupture / ignition
+      vec2 uv = vUv;
+      if (uShock > 0.001) {
+        float ring = sin((dist - (1.0 - uShock) * 0.9) * 32.0) * exp(-abs(dist - (1.0 - uShock) * 0.9) * 10.0);
+        uv += dir * ring * uShock * 0.045;
+      }
+
+      // Optical radial chromatic aberration
+      float ca = (0.0012 + uWarp * 0.016 + uShock * 0.022) * dist * dist;
+      float r = texture2D(tDiffuse, uv + dir * ca).r;
+      float g = texture2D(tDiffuse, uv).g;
+      float b = texture2D(tDiffuse, uv - dir * ca).b;
       vec3 col = vec3(r, g, b);
 
-      // Subtle cinema vignette
-      float vig = smoothstep(1.18, 0.34, dist);
+      // Anamorphic subtle horizontal flare bleed + vignette
+      float vig = smoothstep(1.22, 0.36, dist);
       col *= mix(0.68, 1.0, vig);
 
-      // Fine film grain
-      float grain = (rand(vUv + fract(uTime * 0.13)) - 0.5) * 0.024;
+      float grain = (rand(uv + fract(uTime * 0.17)) - 0.5) * 0.022;
       col += grain;
 
       gl_FragColor = vec4(col, 1.0);
@@ -112,53 +120,7 @@ export const CinematicWarpShader = {
   `
 };
 
-/* 2. Singularity Accretion Disk Shader (Slide 1) */
-export const AccretionDiskShader = {
-  vertexShader: /* glsl */ `
-    varying vec2 vUv;
-    varying vec3 vPos;
-    void main() {
-      vUv = uv;
-      vPos = position;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: /* glsl */ `
-    uniform float uTime;
-    varying vec2 vUv;
-    varying vec3 vPos;
-    ${NOISE_GLSL}
-
-    void main() {
-      float r = length(vPos.xy);
-      float angle = atan(vPos.y, vPos.x);
-      float normR = clamp((r - 3.0) / 11.5, 0.0, 1.0);
-
-      // Swirling Keplerian differential rotation
-      float swirl = angle + uTime * (1.55 / (0.35 + normR)) + normR * 6.5;
-      float n1 = fbm(vec3(cos(swirl) * 2.2, sin(swirl) * 2.2, normR * 4.5 - uTime * 0.45));
-      float n2 = snoise(vec3(cos(swirl * 2.0) * 3.5, sin(swirl * 2.0) * 3.5, normR * 7.0));
-      float bands = smoothstep(-0.35, 0.72, n1 * 0.7 + n2 * 0.35);
-
-      // Inner blazing white-gold -> molten flare -> outer electric cyan fringe
-      vec3 hotCore = vec3(1.8, 1.45, 0.95);
-      vec3 flare   = vec3(1.35, 0.34, 0.08);
-      vec3 cyanOut = vec3(0.18, 0.92, 1.25);
-
-      vec3 col = mix(hotCore, flare, smoothstep(0.0, 0.42, normR));
-      col = mix(col, cyanOut, smoothstep(0.55, 0.96, normR));
-      col *= (0.55 + bands * 1.35);
-
-      // Soft inner event-horizon cutoff & outer feather
-      float alpha = smoothstep(0.0, 0.08, normR) * (1.0 - smoothstep(0.72, 1.0, normR));
-      alpha *= (0.35 + bands * 0.65);
-
-      gl_FragColor = vec4(col, alpha);
-    }
-  `
-};
-
-/* 3. Boiling Star Photosphere / Plasma Core Shader (Slide 4 Tokamak & Slide 11 Dyson Star) */
+/* 2. Boiling Solar Photosphere & Tokamak Singularity Plasma */
 export const PlasmaStarShader = {
   vertexShader: /* glsl */ `
     uniform float uTime;
@@ -190,20 +152,20 @@ export const PlasmaStarShader = {
 
     void main() {
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
-      float fresnel = pow(1.0 - max(0.0, dot(viewDir, normalize(vNormal))), 2.2);
-      float detail = fbm(vWorldPos * 0.45 + vec3(0.0, uTime * 0.4, 0.0));
-      float h = clamp(0.5 + (vNoise * 0.6 + detail * 0.4), 0.0, 1.0);
+      float fresnel = pow(1.0 - max(0.0, dot(viewDir, normalize(vNormal))), 2.1);
+      float detail = fbm(vWorldPos * 0.42 + vec3(0.0, uTime * 0.36, 0.0));
+      float h = clamp(0.5 + (vNoise * 0.58 + detail * 0.42), 0.0, 1.0);
 
-      vec3 col = mix(uColorA, uColorB, smoothstep(0.18, 0.72, h));
-      col = mix(col, uColorCore, smoothstep(0.65, 0.98, h));
-      col += uColorCore * fresnel * 1.15;
+      vec3 col = mix(uColorA, uColorB, smoothstep(0.16, 0.72, h));
+      col = mix(col, uColorCore, smoothstep(0.66, 0.98, h));
+      col += uColorCore * fresnel * 1.2;
 
       gl_FragColor = vec4(col, 1.0);
     }
   `
 };
 
-/* 4. Adversarial Spiking Core Shader (Slide 10 Alignment Containment) */
+/* 3. HAL-9000 / Superintelligence Adversarial Spiking Core */
 export const AdversarialCoreShader = {
   vertexShader: /* glsl */ `
     uniform float uTime;
@@ -213,10 +175,10 @@ export const AdversarialCoreShader = {
     ${NOISE_GLSL}
 
     void main() {
-      float n = snoise(normal * 3.4 + vec3(uTime * (0.9 + uChaos * 2.2)));
-      float ridge = pow(abs(n), 1.6);
+      float n = snoise(normal * 3.6 + vec3(uTime * (0.9 + uChaos * 2.4)));
+      float ridge = pow(abs(n), 1.55);
       vSpike = ridge;
-      vec3 pos = position + normal * (ridge * (0.35 + uChaos * 2.6));
+      vec3 pos = position + normal * (ridge * (0.3 + uChaos * 2.9));
       vNormal = normalize(normalMatrix * normal);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
     }
@@ -227,19 +189,19 @@ export const AdversarialCoreShader = {
     varying float vSpike;
 
     void main() {
-      vec3 calmCol = vec3(0.14, 0.92, 0.68);
-      vec3 warnCol = vec3(1.45, 0.16, 0.34);
-      vec3 hotTip  = vec3(1.85, 0.85, 0.35);
+      vec3 calmCol = vec3(0.14, 0.95, 0.72);
+      vec3 warnCol = vec3(1.55, 0.12, 0.32);
+      vec3 hotTip  = vec3(1.95, 0.90, 0.38);
 
       vec3 base = mix(calmCol, warnCol, uChaos);
-      vec3 col = mix(base * 0.45, base * 1.35, smoothstep(0.1, 0.75, vSpike));
-      col = mix(col, hotTip, smoothstep(0.7, 1.0, vSpike) * uChaos);
+      vec3 col = mix(base * 0.38, base * 1.4, smoothstep(0.1, 0.75, vSpike));
+      col = mix(col, hotTip, smoothstep(0.68, 1.0, vSpike) * uChaos);
       gl_FragColor = vec4(col, 1.0);
     }
   `
 };
 
-/* 5. Volumetric Light-Wall Blade Shader (Slide 1 & Slide 12 Finale Monolith) */
+/* 4. Towering Volumetric Light-Wall Blade (Rupture Light + Finale Monolith) */
 export const LightWallShader = {
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -256,13 +218,13 @@ export const LightWallShader = {
 
     void main() {
       float horiz = 1.0 - abs(vUv.x - 0.5) * 2.0;
-      float core = pow(max(0.0, horiz), 6.0);
-      float halo = pow(max(0.0, horiz), 1.8) * 0.35;
-      float vertFade = smoothstep(0.0, 0.16, vUv.y) * (1.0 - smoothstep(0.75, 1.0, vUv.y));
-      float shimmer = 0.86 + 0.14 * sin(vUv.y * 28.0 - uTime * 2.4);
+      float core = pow(max(0.0, horiz), 6.5);
+      float halo = pow(max(0.0, horiz), 1.8) * 0.38;
+      float vertFade = smoothstep(0.0, 0.14, vUv.y) * (1.0 - smoothstep(0.76, 1.0, vUv.y));
+      float shimmer = 0.88 + 0.12 * sin(vUv.y * 32.0 - uTime * 2.6);
 
       vec3 col = mix(uColorBot, uColorTop, vUv.y);
-      vec3 finalCol = col * (halo + core * 2.4) * shimmer;
+      vec3 finalCol = col * (halo + core * 2.6) * shimmer;
       float alpha = clamp((core + halo) * vertFade, 0.0, 1.0);
       gl_FragColor = vec4(finalCol, alpha);
     }
