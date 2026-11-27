@@ -1,0 +1,609 @@
+/* ==========================================================================
+   THE VERTICAL WALL — Pure Anamorphic 3D Cinematic Presentation
+   Zero webpage chrome. Zero cards. Zero sliders. Pure IMAX + Keynote art.
+   ========================================================================== */
+
+:root {
+  --bg-void: #020306;
+  --ink-primary: #f7f4ee;
+  --ink-soft: rgba(247, 244, 238, 0.72);
+  --ink-whisper: rgba(247, 244, 238, 0.42);
+  --hairline: rgba(247, 244, 238, 0.18);
+
+  --accent-flare: #ff511c;
+  --accent-amber: #ffba38;
+  --accent-cyan: #48ecff;
+  --accent-emerald: #34f0b0;
+  --accent-crimson: #ff2e58;
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --ease-cinema: cubic-bezier(0.19, 1, 0.22, 1);
+  --letterbox-h: clamp(28px, 4.4vh, 48px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* ==========================================================================
+   FULL-BLEED 3D WEBGL CINEMA CANVAS
+   ========================================================================== */
+
+#webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 1;
+  cursor: pointer;
+}
+
+#webgl-canvas.dragging {
+  cursor: grabbing;
+}
+
+/* Cinematic lighting vignette so glowing 3D blooms pop without washing out titles */
+.cinema-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(2, 3, 6, 0.76) 0%, rgba(2, 3, 6, 0.34) 36%, rgba(2, 3, 6, 0) 64%),
+    radial-gradient(ellipse at 65% 50%, rgba(2, 3, 6, 0) 35%, rgba(2, 3, 6, 0.56) 100%);
+}
+
+/* ==========================================================================
+   ANAMORPHIC 2.39:1 CINEMA LETTERBOX BARS
+   ========================================================================== */
+
+.letterbox {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: var(--letterbox-h);
+  background: #000;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(24px, 4vw, 64px);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(247, 244, 238, 0.44);
+}
+
+.letterbox-top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.letterbox-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Minimal cinema progress hairline built seamlessly into the bottom letterbox edge */
+.cinema-progress-track {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--letterbox-h);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  z-index: 85;
+  pointer-events: none;
+}
+
+.cinema-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber), var(--accent-flare));
+  box-shadow: 0 0 12px rgba(255, 81, 28, 0.7);
+  transition: width 0.85s var(--ease-cinema);
+}
+
+/* Whisper-quiet cinema controls inside letterbox bars — auto-fade out during playback! */
+.cinema-bar-meta,
+.cinema-bar-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transition: opacity 0.6s ease;
+}
+
+body.ui-idle .cinema-bar-controls,
+body.ui-idle .cinema-bar-hint {
+  opacity: 0;
+}
+
+.cinema-link {
+  appearance: none;
+  background: none;
+  border: none;
+  color: rgba(247, 244, 238, 0.48);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 4px 2px;
+  transition: color 0.25s ease;
+}
+
+.cinema-link:hover,
+.cinema-link.active {
+  color: var(--ink-primary);
+}
+
+.cinema-link.active-flare {
+  color: var(--accent-flare);
+}
+
+/* ==========================================================================
+   PURE EDITORIAL FILM-TITLE STAGE (ZERO CARDS, ZERO BOXES, ZERO BUTTONS)
+   ========================================================================== */
+
+#stage {
+  position: fixed;
+  inset: var(--letterbox-h) 0;
+  z-index: 10;
+  pointer-events: none;
+  padding: clamp(32px, 5vh, 64px) clamp(32px, 5.5vw, 96px);
+}
+
+.slide {
+  position: absolute;
+  inset: clamp(32px, 5vh, 64px) clamp(32px, 5.5vw, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.85s var(--ease-cinema), visibility 0.85s;
+}
+
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.slide.layout-left {
+  align-items: flex-start;
+}
+
+.slide.layout-bottom {
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.slide.layout-center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.title-block {
+  max-width: min(600px, 46vw);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.2vh, 26px);
+}
+
+.title-block.wide {
+  max-width: min(860px, 72vw);
+}
+
+.title-block.center {
+  max-width: min(920px, 78vw);
+  align-items: center;
+}
+
+/* Choreographed kinetic entrances per element */
+.slide .k-item {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 0.95s var(--ease-cinema),
+    transform 1.05s var(--ease-cinema),
+    filter 0.95s var(--ease-cinema);
+}
+
+.slide.is-active .k-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0);
+}
+
+.slide.is-active .k-d1 { transition-delay: 0.14s; }
+.slide.is-active .k-d2 { transition-delay: 0.28s; }
+.slide.is-active .k-d3 { transition-delay: 0.44s; }
+.slide.is-active .k-d4 { transition-delay: 0.60s; }
+
+/* ==========================================================================
+   MONUMENTAL FILM-TITLE TYPOGRAPHY
+   ========================================================================== */
+
+.chapter-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
+}
+
+.chapter-index::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+.chapter-index.flare { color: var(--accent-flare); }
+.chapter-index.amber { color: var(--accent-amber); }
+.chapter-index.crimson { color: var(--accent-crimson); }
+
+.film-hero {
+  font-size: clamp(54px, 7.6vw, 128px);
+  font-weight: 700;
+  line-height: 0.90;
+  letter-spacing: -0.045em;
+  text-shadow: 0 12px 48px rgba(0, 0, 0, 0.92);
+}
+
+.film-title {
+  font-size: clamp(38px, 4.9vw, 76px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-shadow: 0 10px 40px rgba(0, 0, 0, 0.95);
+}
+
+.serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.film-sub {
+  font-size: clamp(15px, 1.35vw, 21px);
+  line-height: 1.52;
+  font-weight: 400;
+  color: var(--ink-soft);
+  max-width: 44ch;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.98);
+}
+
+.text-flare   { color: var(--accent-flare); }
+.text-amber   { color: var(--accent-amber); }
+.text-cyan    { color: var(--accent-cyan); }
+.text-emerald { color: var(--accent-emerald); }
+.text-crimson { color: var(--accent-crimson); }
+
+/* Hairline Editorial Metric Row (NO boxes, NO fills — pure Swiss architectural typography) */
+.metric-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(22px, 3vw, 44px);
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+
+.metric-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.metric-num {
+  font-family: var(--font-mono);
+  font-size: clamp(22px, 2.5vw, 38px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+}
+
+.metric-cap {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-whisper);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+}
+
+/* Bare Hairline Columns for Phase Sequences (Slides 7 & 12 — ZERO cards!) */
+.editorial-triptych {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 3vw, 44px);
+  width: 100%;
+  max-width: 1080px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hairline);
+}
+
+.triptych-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.triptych-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.triptych-head {
+  font-size: clamp(16px, 1.35vw, 21px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95);
+}
+
+.triptych-body {
+  font-size: clamp(12px, 0.95vw, 14px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98);
+}
+
+/* Slide 8 Bare Typographic Domain List (Zero card boxes — pure laser-sharp index) */
+.domain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 12px;
+  pointer-events: auto;
+}
+
+.domain-row {
+  appearance: none;
+  background: none;
+  border: none;
+  border-left: 2px solid transparent;
+  padding: 7px 0 7px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  color: var(--ink-whisper);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.28s var(--ease-cinema);
+}
+
+.domain-row:hover {
+  color: var(--ink-primary);
+  border-left-color: rgba(72, 236, 255, 0.45);
+}
+
+.domain-row.active {
+  color: var(--ink-primary);
+  border-left-color: var(--accent-cyan);
+  padding-left: 18px;
+}
+
+.domain-row-name {
+  font-size: clamp(14px, 1.25vw, 18px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.domain-row-eta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent-amber);
+}
+
+.domain-callout {
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  font-size: clamp(13px, 1.05vw, 15.5px);
+  line-height: 1.52;
+  color: var(--ink-primary);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.98);
+}
+
+/* Beat State Indicator (Tiny pulsing cinema beat cue — NOT a button!) */
+.beat-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  opacity: 0.85;
+  margin-top: 6px;
+}
+
+.beat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+  animation: beatPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes beatPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.45); }
+}
+
+/* Dynamic text transition when a cinematic beat fires inside a slide */
+.beat-swap {
+  transition: opacity 0.45s ease, transform 0.55s var(--ease-cinema), color 0.45s ease;
+}
+
+.beat-swap.swapping {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Subtle dark atmospheric readability halo behind centered Finale quote */
+.finale-halo {
+  background: radial-gradient(ellipse at center, rgba(2, 3, 6, 0.72) 0%, rgba(2, 3, 6, 0.32) 58%, rgba(2, 3, 6, 0) 100%);
+  padding: 20px 36px;
+}
+
+/* Pure Cinema Blackout of Text on Final Beat or [C] */
+body.mode-pure #stage,
+body.mode-pure .cinema-vignette {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.1s var(--ease-cinema);
+}
+
+/* ==========================================================================
+   MINIMAL CHAPTER INDEX OVERLAY [G] & PRESENTER NOTES [N]
+   ========================================================================== */
+
+.chapter-drawer {
+  position: fixed;
+  inset: var(--letterbox-h) 0;
+  z-index: 200;
+  background: rgba(2, 3, 6, 0.92);
+  backdrop-filter: blur(26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px clamp(32px, 7vw, 120px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s var(--ease-cinema), visibility 0.4s;
+}
+
+.chapter-drawer.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.chapter-index-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 36px;
+  max-width: 1180px;
+  margin-top: 28px;
+}
+
+.index-jump {
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 14px 4px;
+  text-align: left;
+  color: var(--ink-soft);
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  transition: all 0.25s ease;
+}
+
+.index-jump:hover,
+.index-jump.current {
+  color: var(--ink-primary);
+  border-bottom-color: var(--accent-flare);
+}
+
+.notes-overlay {
+  position: fixed;
+  right: clamp(24px, 4vw, 64px);
+  bottom: calc(var(--letterbox-h) + 20px);
+  width: min(440px, calc(100vw - 48px));
+  z-index: 180;
+  background: rgba(2, 3, 6, 0.88);
+  border-left: 2px solid var(--accent-cyan);
+  padding: 16px 20px;
+  backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: all 0.35s var(--ease-cinema);
+}
+
+.notes-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.notes-overlay h4 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--accent-cyan);
+  margin-bottom: 8px;
+}
+
+.notes-overlay p {
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+
+/* Loading Curtain */
+.loader-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: rgba(247, 244, 238, 0.55);
+  transition: opacity 0.9s var(--ease-cinema), visibility 0.9s;
+}
+
+.loader-curtain.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .title-block, .title-block.wide { max-width: 92vw; }
+  .editorial-triptych, .chapter-index-grid { grid-template-columns: 1fr; }
+}

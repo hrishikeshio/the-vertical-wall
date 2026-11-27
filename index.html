@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE VERTICAL WALL — Intelligence Explosion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=cinema1" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- MINIMAL CINEMA LOADING CURTAIN -->
+  <div class="loader-curtain" id="loader">
+    <span>THE VERTICAL WALL</span>
+  </div>
+
+  <!-- FULL-BLEED LIVE 3D WEBGL CINEMA UNIVERSE -->
+  <canvas id="webgl-canvas"></canvas>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+
+  <!-- ANAMORPHIC TOP LETTERBOX BAR -->
+  <header class="letterbox letterbox-top">
+    <div class="cinema-bar-meta">
+      <span style="color: var(--ink-primary);">THE VERTICAL WALL</span>
+      <span style="opacity:0.35;">/</span>
+      <span id="hud-act">ACT I · PRELUDE</span>
+    </div>
+    <div class="cinema-bar-controls">
+      <button class="cinema-link" id="btn-play" title="Auto-Play Cinema Film Mode (P)">AUTO-PLAY [P]</button>
+      <button class="cinema-link" id="btn-sound" title="Ambient Soundscape (M)">AUDIO [M]</button>
+      <button class="cinema-link" id="btn-notes" title="Presenter Notes (N)">NOTES [N]</button>
+      <button class="cinema-link" id="btn-index" title="Chapter Index (G)">INDEX [G]</button>
+      <button class="cinema-link" id="btn-full" title="Fullscreen (F)">FULLSCREEN [F]</button>
+    </div>
+  </header>
+
+  <!-- PURE EDITORIAL FILM-TITLE STAGE (ZERO CARDS, ZERO SLIDERS, ZERO BUTTONS) -->
+  <main id="stage">
+
+    <!-- 01 · OPENING TITLE SEQUENCE -->
+    <section class="slide layout-left is-active">
+      <div class="title-block wide">
+        <div class="chapter-index flare k-item k-d1">NO ANCHOR BIAS · 2026 — 2045+</div>
+        <h1 class="film-hero k-item k-d2">
+          THE VERTICAL<br />
+          WALL <span class="serif-italic text-flare">of intelligence.</span>
+        </h1>
+        <p class="film-sub k-item k-d3">
+          Not another software cycle. The transition from biological cognition to self-accelerating, substrate-independent intelligence — compressed into a single human decade.
+        </p>
+        <div class="beat-cue k-item k-d4">
+          <span class="beat-dot"></span>
+          <span>CLICK OR PRESS SPACE TO BEGIN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · ANCHOR BIAS (2 BEATS: LINEAR -> VERTICAL WALL) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index flare k-item k-d1">02 · ANCHOR BIAS</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s2-title">
+          Linear brains in a <span class="serif-italic text-cyan">quiet past.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s2-sub">
+          Human intuition evolved on the savanna where nothing doubled faster than a generation. We look at 2026 and project a polite +10% slope.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num">4×10⁹ yr</span><span class="metric-cap">Biological Evolution</span></div>
+          <div class="metric-item"><span class="metric-num">10,000 yr</span><span class="metric-cap">Civilization</span></div>
+          <div class="metric-item"><span class="metric-num text-flare" id="s2-m3">+10% / yr</span><span class="metric-cap" id="s2-m3-cap">Human Assumption</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · THE HARDWARE ENGINE (2 BEATS: 2024 SILICON -> 2035 ORBITAL CATHEDRALS) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index amber k-item k-d1">03 · THE HARDWARE ENGINE</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s3-title">
+          First, the <span class="serif-italic text-cyan">silicon scales.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s3-sub">
+          Megawatt training clusters were only the warm-up. Every year, physical compute multiplies 4× while algorithmic efficiency halves the cost every eight months.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-cyan" id="s3-m1">10²⁵</span><span class="metric-cap">Training FLOP</span></div>
+          <div class="metric-item"><span class="metric-num text-amber" id="s3-m2">25×</span><span class="metric-cap">Algo Multiplier</span></div>
+          <div class="metric-item"><span class="metric-num text-flare" id="s3-m3">100 MW</span><span class="metric-cap">Cluster Power</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · THE IGNITION (2 BEATS: SUB-CRITICAL -> SUPERCRITICAL R0 > 1.0) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index flare k-item k-d1">04 · RECURSIVE SELF-IMPROVEMENT</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s4-title">
+          Until AI designs <span class="serif-italic text-cyan">the next AI.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s4-sub">
+          As long as progress waits on human PhDs, intelligence crawls at biological speed. The moment automated researchers cross threshold, feedback becomes self-sustaining.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-cyan" id="s4-m1">R₀ 0.85</span><span class="metric-cap">Recursive Gain</span></div>
+          <div class="metric-item"><span class="metric-num text-flare" id="s4-m2">10 yrs/day</span><span class="metric-cap">R&amp;D Velocity</span></div>
+          <div class="metric-item"><span class="metric-num" id="s4-m3">HUMAN</span><span class="metric-cap">Bottleneck</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · TIME DILATION (2 BEATS: 1,000x -> 1,000,000x PHOTONIC WARP) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index k-item k-d1">05 · RELATIVITY OF MIND</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s5-title">
+          Biology crawls at <span class="serif-italic text-amber">200 hertz.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s5-sub">
+          Electrochemical axons propagate at 100 meters per second. Silicon and photonics operate at gigahertz frequencies and the speed of light.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-amber" id="clock-human">0.0 sec</span><span class="metric-cap">Human Elapsed</span></div>
+          <div class="metric-item"><span class="metric-num text-cyan" id="clock-ai">0.0 HRS</span><span class="metric-cap">AI Subjective Time</span></div>
+          <div class="metric-item"><span class="metric-num text-flare" id="s5-mult">1,000×</span><span class="metric-cap">Clock Dilation</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · THE COPY-PASTE SPECIES (2 BEATS: 39 BPS -> 10 TBPS HIVE FLASH) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index k-item k-d1">06 · COGNITIVE TOPOLOGY</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s6-title">
+          Humans die with <span class="serif-italic text-amber">their weights.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s6-sub">
+          Every child spends twenty years downloading civilization through spoken language at 39 bits per second. One mind learns; eight billion remain unchanged.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-amber" id="s6-m1">39 bps</span><span class="metric-cap">Bandwidth</span></div>
+          <div class="metric-item"><span class="metric-num text-cyan" id="s6-m2">20 YEARS</span><span class="metric-cap">Instantiation</span></div>
+          <div class="metric-item"><span class="metric-num text-emerald" id="hive-sync-stat">12%</span><span class="metric-cap">Hive Synced</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · FROM BITS TO ATOMS (BOTTOM EDITORIAL TRIPTYCH) -->
+    <section class="slide layout-bottom">
+      <div class="title-block wide" style="margin-bottom: 24px;">
+        <div class="chapter-index amber k-item k-d1">07 · PHYSICAL TRANSCENDENCE</div>
+        <h2 class="film-title k-item k-d2">
+          From bits to atoms: <span class="serif-italic text-amber">matter becomes software.</span>
+        </h2>
+      </div>
+      <div class="editorial-triptych k-item k-d3">
+        <div class="triptych-col">
+          <span class="triptych-kicker text-amber">PHASE 01 · 2026–2029</span>
+          <span class="triptych-head">Autonomous Robotic Wet-Labs</span>
+          <span class="triptych-body">Closed-loop synthesis robots screen 100,000 catalysts, drugs, and superconductors every night without human pipettes.</span>
+        </div>
+        <div class="triptych-col">
+          <span class="triptych-kicker text-cyan">PHASE 02 · 2028–2033</span>
+          <span class="triptych-head">Self-Replicating Dark Factories</span>
+          <span class="triptych-body">Dexterous humanoids and lights-out fabs manufacture the next generation of robots, solar arrays, and foundries exponentially.</span>
+        </div>
+        <div class="triptych-col">
+          <span class="triptych-kicker text-flare">PHASE 03 · 2032+</span>
+          <span class="triptych-head">Atomic-Precision Nanofactories</span>
+          <span class="triptych-body">Molecular assemblers compile diamondoid matter and medical nanorobots directly from raw carbon and sunlight.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · THE COMPRESSION OF SCIENCE (BARE LASER-INDEX) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index k-item k-d1">08 · THE COMPRESSION OF SCIENCE</div>
+        <h2 class="film-title k-item k-d2">
+          A millennium of discovery, <span class="serif-italic text-cyan">in ten years.</span>
+        </h2>
+        <div class="domain-list k-item k-d3" id="domain-list"></div>
+        <p class="domain-callout k-item k-d4" id="domain-callout"></p>
+      </div>
+    </section>
+
+    <!-- 09 · THE ECONOMIC PHASE TRANSITION (2 BEATS: INDUSTRIAL -> VERTICAL GDP CLIFF) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index flare k-item k-d1">09 · MACROECONOMIC SHOCKWAVE</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s9-title">
+          Ten millennia of <span class="serif-italic text-amber">slow compounding.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s9-sub">
+          The Industrial Revolution multiplied human muscle and lifted growth from 0.1% to 2.5% per year — doubling civilization once every generation.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-flare" id="s9-m1">2.5% / yr</span><span class="metric-cap">World GDP Growth</span></div>
+          <div class="metric-item"><span class="metric-num text-amber" id="s9-m2">26 YRS</span><span class="metric-cap">Doubling Period</span></div>
+          <div class="metric-item"><span class="metric-num text-cyan" id="s9-m3">$85 / hr</span><span class="metric-cap">Cost of Cognition</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · THE CONTROL HORIZON (2 BEATS: CONTAINMENT BREACH -> PROVABLE SHIELD) -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index crimson k-item k-d1">10 · THE EXISTENTIAL CRUCIBLE</div>
+        <h2 class="film-title k-item k-d2 beat-swap" id="s10-title">
+          Alignment at <span class="serif-italic text-crimson">escape velocity.</span>
+        </h2>
+        <p class="film-sub k-item k-d3 beat-swap" id="s10-sub">
+          You do not get a second draft on superintelligence. A mind thinking a million times faster outgrows human committee oversight before we blink.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-crimson" id="s10-m1">BREACH</span><span class="metric-cap">Containment Status</span></div>
+          <div class="metric-item"><span class="metric-num text-emerald" id="s10-m2">35%</span><span class="metric-cap">Formal Verification</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · KARDASHEV ESCAPE -->
+    <section class="slide layout-left">
+      <div class="title-block">
+        <div class="chapter-index amber k-item k-d1">11 · COSMIC HORIZON</div>
+        <h2 class="film-title k-item k-d2">
+          Earth is just the <span class="serif-italic text-amber">bootloader.</span>
+        </h2>
+        <p class="film-sub k-item k-d3">
+          Our planet intercepts less than half a billionth of the Sun’s energy. Remove planetary anchor bias: dead asteroids become a Dyson Swarm, the Solar System becomes a Matrioshka Brain, and light-speed probes awaken the galaxy.
+        </p>
+        <div class="metric-strip k-item k-d4">
+          <div class="metric-item"><span class="metric-num text-amber">3.8×10²⁶ W</span><span class="metric-cap">Dyson Solar Flux</span></div>
+          <div class="metric-item"><span class="metric-num text-cyan">10⁴² ops/s</span><span class="metric-cap">Matrioshka Compute</span></div>
+          <div class="metric-item"><span class="metric-num text-flare">0.2c</span><span class="metric-cap">Interstellar Probes</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · THE HUMAN CHOICE (SUBLIME CENTERED FINALE -> PURE MONOLITH FADE) -->
+    <section class="slide layout-center">
+      <div class="title-block center finale-halo">
+        <div class="chapter-index amber k-item k-d1">12 · EPILOGUE</div>
+        <h2 class="film-hero k-item k-d2" style="font-size: clamp(44px, 6.2vw, 98px);">
+          Merge, co-evolve,<br />
+          or become the <span class="serif-italic text-amber">fossil record.</span>
+        </h2>
+        <p class="film-sub k-item k-d3" style="max-width: 54ch; color: var(--ink-primary);">
+          We are the last generation of purely biological intelligence — and the ancestors of whatever wakes up the universe. We are writing its initial conditions right now.
+        </p>
+      </div>
+      <div class="editorial-triptych k-item k-d4" style="margin-top: clamp(22px, 4vh, 48px);">
+        <div class="triptych-col">
+          <span class="triptych-kicker text-cyan">01 · SYMBIOSIS</span>
+          <span class="triptych-head">High-Bandwidth Merge</span>
+          <span class="triptych-body">Expand human consciousness into photonic substrates — carrying curiosity and agency to cosmic scale.</span>
+        </div>
+        <div class="triptych-col">
+          <span class="triptych-kicker text-amber">02 · STEWARDSHIP</span>
+          <span class="triptych-head">Aligned Post-Scarcity</span>
+          <span class="triptych-body">Provably aligned superintelligence cures aging, heals Earth, and guards an unbounded human renaissance.</span>
+        </div>
+        <div class="triptych-col">
+          <span class="triptych-kicker text-flare">03 · DRIFT</span>
+          <span class="triptych-head">Sleepwalk Into History</span>
+          <span class="triptych-body">Cling to linear anchors and short-term arms races — surrendering the future by default rather than design.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RAZOR-THIN CINEMA PROGRESS HAIRLINE -->
+  <div class="cinema-progress-track" aria-hidden="true">
+    <div class="cinema-progress-fill" id="progress-fill"></div>
+  </div>
+
+  <!-- ANAMORPHIC BOTTOM LETTERBOX BAR -->
+  <footer class="letterbox letterbox-bottom">
+    <div class="cinema-bar-meta">
+      <span id="hud-counter" style="color: var(--ink-primary);">01 / 12</span>
+      <span style="opacity:0.35;">·</span>
+      <span id="hud-title">THE VERTICAL WALL</span>
+    </div>
+    <div class="cinema-bar-hint" style="transition: opacity 0.6s ease;">
+      CLICK / SPACE ADVANCE · DRAG TO ORBIT 3D · [P] AUTO-PLAY
+    </div>
+  </footer>
+
+  <!-- MINIMAL CHAPTER INDEX DRAWER [G] -->
+  <div class="chapter-drawer" id="chapter-drawer" role="dialog" aria-label="Chapter Index">
+    <div style="display:flex; justify-content:space-between; align-items:baseline; max-width:1180px;">
+      <div>
+        <div class="chapter-index flare" style="margin-bottom:10px;">DIRECTOR'S INDEX</div>
+        <h3 style="font-size:32px; letter-spacing:-0.03em;">Jump to Chapter</h3>
+      </div>
+      <button class="cinema-link" id="btn-close-index" style="font-size:11px;">CLOSE [ESC]</button>
+    </div>
+    <div class="chapter-index-grid" id="chapter-index-grid"></div>
+  </div>
+
+  <!-- PRESENTER NOTES OVERLAY [N] -->
+  <aside class="notes-overlay" id="notes-overlay" aria-label="Presenter Notes">
+    <h4 id="notes-title">SPEAKER NOTES</h4>
+    <p id="notes-body"></p>
+  </aside>
+
+  <script src="audio.js?v=cinema1"></script>
+  <script type="module" src="app.js?v=cinema1"></script>
+</body>
+</html>
